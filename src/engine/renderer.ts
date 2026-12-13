@@ -183,12 +183,12 @@ export function renderAstrolabe(
   const isRare = spec.rarity === 'rare';
   const isDense = isRare || spec.layers.length >= 8;
 
-  // Subtle ambient boost when resonated or pulsing
-  const pulseBoost =
-    state.pulseProgress > 0 && state.pulseProgress < 1
-      ? Math.sin(state.pulseProgress * Math.PI) * (isDense ? 0.18 : 0.28)
-      : 0;
-  const resonanceAlphaMult = (state.isResonated ? (isDense ? 1.08 : 1.12) : 1.0) + pulseBoost;
+  // Transient light-up surge triggered once on button press, fading cleanly when finished
+  const isPulsing = state.pulseProgress > 0 && state.pulseProgress < 1;
+  const pulseBoost = isPulsing
+    ? Math.sin(state.pulseProgress * Math.PI) * (isDense ? 0.18 : 0.28)
+    : 0;
+  const resonanceAlphaMult = 1.0 + pulseBoost;
 
   // Ultra-faint central coordinate crosshairs (strictly precision instrument lines)
   ctx.beginPath();
@@ -225,8 +225,8 @@ export function renderAstrolabe(
     const alpha = Math.min(1, layer.opacity * resonanceAlphaMult * densityAlphaScale);
     const angle = layer.initialPhase + state.phaseTime * layer.rotationSpeed * layer.direction;
     const highlightCore = isDense
-      ? layer.kind === 'coreSigil' || (state.isResonated && layer.colorRole === 'primary')
-      : layer.colorRole === 'accent' || (state.isResonated && layer.colorRole === 'primary');
+      ? layer.kind === 'coreSigil' || (isPulsing && layer.colorRole === 'primary')
+      : layer.colorRole === 'accent' || (isPulsing && layer.colorRole === 'primary');
 
     ctx.save();
     ctx.rotate(angle);

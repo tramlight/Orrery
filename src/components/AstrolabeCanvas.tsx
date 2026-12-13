@@ -16,6 +16,8 @@ interface AstrolabeCanvasProps {
   className?: string;
 }
 
+const FAST_SPEED_MULT = 2.6;
+
 export const AstrolabeCanvas: React.FC<AstrolabeCanvasProps> = ({
   spec,
   isVisible,
@@ -38,6 +40,8 @@ export const AstrolabeCanvas: React.FC<AstrolabeCanvasProps> = ({
   const wallTimeRef = useRef<number>(0);
   const directionVelRef = useRef<number>(isInverted ? -1 : 1);
   const targetDirectionRef = useRef<number>(isInverted ? -1 : 1);
+  const speedVelRef = useRef<number>(isResonated ? FAST_SPEED_MULT : 1);
+  const targetSpeedRef = useRef<number>(isResonated ? FAST_SPEED_MULT : 1);
   const isResonatedRef = useRef<boolean>(isResonated);
   const pulseProgressRef = useRef<number>(1);
   const rareArrivalProgressRef = useRef<number>(1);
@@ -51,6 +55,7 @@ export const AstrolabeCanvas: React.FC<AstrolabeCanvasProps> = ({
 
   useEffect(() => {
     isResonatedRef.current = isResonated;
+    targetSpeedRef.current = isResonated ? FAST_SPEED_MULT : 1;
   }, [isResonated]);
 
   useEffect(() => {
@@ -126,22 +131,26 @@ export const AstrolabeCanvas: React.FC<AstrolabeCanvasProps> = ({
       schedulerId,
       (_nowSec, dtSec) => {
         // Smoothly ease angular velocity direction on phase invert
-        const diff = targetDirectionRef.current - directionVelRef.current;
-        directionVelRef.current += diff * Math.min(1, dtSec * 6.5);
+        const dirDiff = targetDirectionRef.current - directionVelRef.current;
+        directionVelRef.current += dirDiff * Math.min(1, dtSec * 6.5);
 
-        // Brief phase velocity surge during resonance pulse
-        let speedMult = 1;
+        // Smoothly ease persistent tempo multiplier when fast-mode rune is toggled
+        const speedDiff = targetSpeedRef.current - speedVelRef.current;
+        speedVelRef.current += speedDiff * Math.min(1, dtSec * 5.5);
+
+        // One-shot light-up expanding wave progress (fades cleanly when finished)
         if (pulseProgressRef.current > 0 && pulseProgressRef.current < 1) {
           pulseProgressRef.current = Math.min(1, pulseProgressRef.current + dtSec * 1.35);
-          speedMult = 1 + Math.sin(pulseProgressRef.current * Math.PI) * 1.45;
         }
 
         if (rareArrivalProgressRef.current > 0 && rareArrivalProgressRef.current < 1) {
           rareArrivalProgressRef.current = Math.min(1, rareArrivalProgressRef.current + dtSec * 1.05);
         }
 
-        wallTimeRef.current += dtSec;
-        phaseTimeRef.current += dtSec * directionVelRef.current * speedMult;
+        // Advance both rotational phase and harmonic breathing smoothly with active tempo
+        const wallTempo = 1 + (speedVelRef.current - 1) * 0.65;
+        wallTimeRef.current += dtSec * wallTempo;
+        phaseTimeRef.current += dtSec * directionVelRef.current * speedVelRef.current;
         if (onPhaseTimeRef) {
           onPhaseTimeRef.current = phaseTimeRef.current;
         }
