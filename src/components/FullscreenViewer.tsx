@@ -70,10 +70,10 @@ export const FullscreenViewer: React.FC<FullscreenViewerProps> = ({
           className="fixed inset-0 z-50 bg-[#020306] flex items-center justify-center cursor-pointer select-none touch-none"
         >
           <motion.div
-            initial={{ scale: 0.9, opacity: 0.4 }}
+            initial={{ scale: 0.82, opacity: 0.35 }}
             animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.93, opacity: 0 }}
-            transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ scale: 0.86, opacity: 0 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
             className="w-full h-full"
           >
             <AstrolabeCanvas

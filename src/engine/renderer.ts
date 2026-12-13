@@ -162,8 +162,13 @@ export function renderAstrolabe(
   const cx = width * 0.5;
   const cy = height * 0.5;
   const minDim = Math.min(width, height);
-  const R = minDim * (state.isFullscreen ? 0.455 : 0.435);
-  const baseScaleBoost = Math.max(0.75, Math.min(1.5, minDim / 390));
+
+  // In fullscreen, size to viewport height (with clean top/bottom margins) so sides spill
+  // horizontally on portrait screens, creating an observatory viewport lens into the geometry.
+  const R = state.isFullscreen ? height * 0.435 : minDim * 0.435;
+  const baseScaleBoost = state.isFullscreen
+    ? Math.max(0.9, Math.min(1.42, (R * 2) / 540))
+    : Math.max(0.75, Math.min(1.5, minDim / 390));
 
   // Pure dark-mode void backdrop for crisp additive neon contrast
   ctx.globalCompositeOperation = 'source-over';
